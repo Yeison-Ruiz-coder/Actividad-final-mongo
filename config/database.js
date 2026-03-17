@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// URL de conexión a MongoDB (ajusta según tu configuración)
+// URL de conexión a MongoDB 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/techstore';
 
 const connectDB = async () => {

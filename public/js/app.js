@@ -190,21 +190,27 @@ function mostrarUltimosPedidos(pedidos) {
 }
 
 function crearGraficos(productos, pedidos) {
-    console.log('Creando gráficos con:', { productos, pedidos });
+    console.log('Creando gráficos con:', { 
+        productos: productos?.length, 
+        pedidos: pedidos?.length 
+    });
     
-    // Destruir gráficos existentes
-    if (window.categoriasChart) {
-        window.categoriasChart.destroy();
-        window.categoriasChart = null;
-    }
-    if (window.pedidosChart) {
-        window.pedidosChart.destroy();
-        window.pedidosChart = null;
-    }
-    
-    // ===== GRÁFICO DE PRODUCTOS POR CATEGORÍA =====
-    const ctxCategorias = document.getElementById('categoriasChart')?.getContext('2d');
-    if (ctxCategorias) {
+    // Esperar un momento para que el DOM esté listo
+    setTimeout(() => {
+        // ===== GRÁFICO DE PRODUCTOS POR CATEGORÍA =====
+        const canvasCategorias = document.getElementById('categoriasChart');
+        if (!canvasCategorias) {
+            console.error('❌ No se encontró el canvas categoriasChart');
+            return;
+        }
+        
+        const ctxCategorias = canvasCategorias.getContext('2d');
+        
+        // Destruir gráfico existente
+        if (window.categoriasChart instanceof Chart) {
+            window.categoriasChart.destroy();
+        }
+        
         // Procesar datos de productos por categoría
         const categorias = {};
         
@@ -214,57 +220,58 @@ function crearGraficos(productos, pedidos) {
                 categorias[cat] = (categorias[cat] || 0) + 1;
             });
         } else {
-            // Si no hay productos, mostrar datos de ejemplo
+            // Datos de ejemplo si no hay productos
             categorias['Computadoras'] = 5;
             categorias['Accesorios'] = 8;
             categorias['Monitores'] = 3;
             categorias['Periféricos'] = 4;
         }
         
-        console.log('Datos para gráfico de categorías:', categorias);
+        console.log('📊 Datos categorías:', categorias);
         
-        window.categoriasChart = new Chart(ctxCategorias, {
-            type: 'doughnut',
-            data: {
-                labels: Object.keys(categorias),
-                datasets: [{
-                    data: Object.values(categorias),
-                    backgroundColor: [
-                        '#4361ee', '#4cc9f0', '#f72585', '#f8961e', 
-                        '#7209b7', '#4895ef', '#3f37c9', '#b5179e'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: { size: 12 }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.raw || 0;
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = Math.round((value / total) * 100);
-                                return `${label}: ${value} productos (${percentage}%)`;
-                            }
+        try {
+            window.categoriasChart = new Chart(ctxCategorias, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categorias),
+                    datasets: [{
+                        data: Object.values(categorias),
+                        backgroundColor: [
+                            '#4361ee', '#4cc9f0', '#f72585', '#f8961e', 
+                            '#7209b7', '#4895ef', '#3f37c9', '#b5179e'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 12 } }
                         }
                     }
                 }
-            }
-        });
-    }
-    
-    // ===== GRÁFICO DE PEDIDOS POR ESTADO =====
-    const ctxPedidos = document.getElementById('pedidosChart')?.getContext('2d');
-    if (ctxPedidos) {
+            });
+            console.log('✅ Gráfico de categorías creado');
+        } catch (error) {
+            console.error('❌ Error creando gráfico de categorías:', error);
+        }
+        
+        // ===== GRÁFICO DE PEDIDOS POR ESTADO =====
+        const canvasPedidos = document.getElementById('pedidosChart');
+        if (!canvasPedidos) {
+            console.error('❌ No se encontró el canvas pedidosChart');
+            return;
+        }
+        
+        const ctxPedidos = canvasPedidos.getContext('2d');
+        
+        if (window.pedidosChart instanceof Chart) {
+            window.pedidosChart.destroy();
+        }
+        
         // Procesar datos de pedidos por estado
         const estados = {
             'pendiente': 0,
@@ -277,10 +284,14 @@ function crearGraficos(productos, pedidos) {
         if (pedidos && pedidos.length > 0) {
             pedidos.forEach(p => {
                 const estado = p.estado || 'pendiente';
-                estados[estado] = (estados[estado] || 0) + 1;
+                if (estados.hasOwnProperty(estado)) {
+                    estados[estado] = (estados[estado] || 0) + 1;
+                } else {
+                    estados[estado] = (estados[estado] || 0) + 1;
+                }
             });
         } else {
-            // Si no hay pedidos, mostrar datos de ejemplo
+            // Datos de ejemplo si no hay pedidos
             estados['pendiente'] = 4;
             estados['pagado'] = 6;
             estados['enviado'] = 3;
@@ -289,56 +300,52 @@ function crearGraficos(productos, pedidos) {
         }
         
         // Filtrar estados con valor > 0
-        const estadosActivos = {};
+        const estadosFiltrados = {};
         Object.keys(estados).forEach(key => {
             if (estados[key] > 0) {
-                estadosActivos[key] = estados[key];
+                estadosFiltrados[key] = estados[key];
             }
         });
         
-        console.log('Datos para gráfico de estados:', estadosActivos);
+        console.log('📊 Datos estados:', estadosFiltrados);
         
-        window.pedidosChart = new Chart(ctxPedidos, {
-            type: 'bar',
-            data: {
-                labels: Object.keys(estadosActivos).map(e => e.charAt(0).toUpperCase() + e.slice(1)),
-                datasets: [{
-                    label: 'Cantidad de Pedidos',
-                    data: Object.values(estadosActivos),
-                    backgroundColor: '#4361ee',
-                    borderRadius: 5,
-                    barPercentage: 0.7
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1,
-                            callback: function(value) {
-                                return Number.isInteger(value) ? value : null;
-                            }
-                        }
-                    }
+        try {
+            window.pedidosChart = new Chart(ctxPedidos, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(estadosFiltrados).map(e => e.charAt(0).toUpperCase() + e.slice(1)),
+                    datasets: [{
+                        label: 'Cantidad de Pedidos',
+                        data: Object.values(estadosFiltrados),
+                        backgroundColor: '#4361ee',
+                        borderRadius: 5,
+                        barPercentage: 0.7
+                    }]
                 },
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return `Cantidad: ${context.raw}`;
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : null;
+                                }
                             }
                         }
+                    },
+                    plugins: {
+                        legend: { display: false }
                     }
                 }
-            }
-        });
-    }
+            });
+            console.log('✅ Gráfico de pedidos creado');
+        } catch (error) {
+            console.error('❌ Error creando gráfico de pedidos:', error);
+        }
+    }, 100); // Pequeño delay para asegurar que el DOM esté listo
 }
 
 // ==================== CLIENTES ====================
@@ -1374,3 +1381,134 @@ function mostrarNotificacion(mensaje, tipo = 'info') {
     }, 3000);
 }
 
+// ==================== CONSULTAS (ANALYTICS) ====================
+async function ejecutarConsulta(tipoConsulta) {
+    console.log('🔍 Ejecutando consulta:', tipoConsulta);
+    
+    const resultadosDiv = document.getElementById(`resultado-${tipoConsulta}`);
+    if (!resultadosDiv) {
+        console.error('❌ No se encontró el div de resultados');
+        return;
+    }
+    
+    // Mostrar loading
+    resultadosDiv.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>';
+    
+    try {
+        let url = '';
+        let titulo = '';
+        
+        switch(tipoConsulta) {
+            case 'clientes-mayores':
+                url = `${API_URL}/consultas/clientes-mayores-30`;
+                titulo = 'Clientes > 30 años';
+                break;
+            case 'clientes-ciudades':
+                url = `${API_URL}/consultas/clientes-ciudades`;
+                titulo = 'Clientes de Cali/Bogotá';
+                break;
+            case 'accesorios-baratos':
+                url = `${API_URL}/consultas/productos-accesorios-baratos`;
+                titulo = 'Accesorios < $50';
+                break;
+            case 'pedidos-reto':
+                url = `${API_URL}/consultas/pedidos-reto`;
+                titulo = 'Pedidos > $500 con Laptop';
+                break;
+            default:
+                resultadosDiv.innerHTML = '<div class="error">Tipo de consulta no válido</div>';
+                return;
+        }
+        
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            throw new Error(`Error HTTP: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log(` Resultados de ${tipoConsulta}:`, data);
+        
+        if (!data || data.length === 0) {
+            resultadosDiv.innerHTML = '<div class="no-results">No se encontraron resultados</div>';
+            return;
+        }
+        
+        // Mostrar resultados según el tipo
+        let html = `<div class="resultados-header">📊 ${data.length} resultado(s)</div>`;
+        
+        data.forEach(item => {
+            html += '<div class="resultado-item">';
+            
+            switch(tipoConsulta) {
+                case 'clientes-mayores':
+                case 'clientes-ciudades':
+                    html += `
+                        <strong>${item.nombre || 'Sin nombre'}</strong><br>
+                        <small> ${item.email || ''}</small><br>
+                        <small> ${item.ciudad || item.direccion?.ciudad || ''}</small><br>
+                        <small> ${item.edad || ''} años</small>
+                    `;
+                    break;
+                    
+                case 'accesorios-baratos':
+                    html += `
+                        <strong>${item.nombre || 'Sin nombre'}</strong><br>
+                        <small> $${Number(item.precio || 0).toFixed(2)}</small><br>
+                        <small> Stock: ${item.stock || 0}</small>
+                    `;
+                    break;
+                    
+                case 'pedidos-reto':
+                    const cliente = item.clienteId?.nombre || 'Cliente desconocido';
+                    const total = Number(item.total || 0).toFixed(2);
+                    const fecha = item.fecha ? new Date(item.fecha).toLocaleDateString() : 'N/A';
+                    
+                    html += `
+                        <strong>Pedido #${item._id?.substring(0, 6)}</strong><br>
+                        <small> Cliente: ${cliente}</small><br>
+                        <small> Total: $${total}</small><br>
+                        <small> Fecha: ${fecha}</small><br>
+                        <small> Productos: ${item.productos?.length || 0}</small>
+                    `;
+                    break;
+                
+            }
+            
+            html += '</div>';
+        });
+        
+        resultadosDiv.innerHTML = html;
+        
+    } catch (error) {
+        console.error('❌ Error en consulta:', error);
+        resultadosDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+    }
+}
+
+// Al inicio de app.js, después de las configuraciones
+async function cargarNavbar() {
+    try {
+        const response = await fetch('views/navbar.html');
+        const html = await response.text();
+        document.getElementById('navbar-container').innerHTML = html;
+        
+        // Actualizar fecha si está en el navbar
+        const fechaElem = document.getElementById('fecha-actual');
+        if (fechaElem) {
+            fechaElem.textContent = new Date().toLocaleDateString();
+        }
+        
+        console.log('✅ Navbar cargado correctamente');
+    } catch (error) {
+        console.error('❌ Error cargando navbar:', error);
+    }
+}
+
+// Modifica el DOMContentLoaded existente
+document.addEventListener('DOMContentLoaded', async function() {
+    await cargarNavbar(); // Cargar navbar primero
+    await cargarSeccionInicial();
+    
+    // El resto de tu código existente...
+});
