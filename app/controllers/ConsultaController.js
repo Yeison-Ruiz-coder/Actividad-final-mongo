@@ -3,6 +3,7 @@ const Producto = require('../models/Producto');
 const Pedido = require('../models/Pedido');
 
 const ConsultaController = {
+    // async sirve para dar un tiempo de espera para recorrer primero la funcion req y depues res
     clientesMayores30: async (req, res) => {
         try {
             const clientes = await Cliente.find({ edad: { $gt: 30 } });

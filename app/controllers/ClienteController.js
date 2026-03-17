@@ -2,6 +2,8 @@ const Cliente = require('../models/Cliente');
 
 const ClienteController = {
     // Obtener todos los clientes
+
+    // async sirve para dar un tiempo de espera para recorrer primero la funcion req y depues res
     index: async (req, res) => {
         try {
             const clientes = await Cliente.find().sort({ createdAt: -1 });

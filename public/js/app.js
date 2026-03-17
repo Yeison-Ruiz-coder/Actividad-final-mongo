@@ -14,11 +14,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 // ==================== FUNCIONES DE DEPURACIÓN ====================
-console.log('✅ app.js cargado correctamente');
+console.log(' app.js cargado correctamente');
 
 // Verificar que las funciones de pedidos están disponibles
 window.addEventListener('load', function() {
-    console.log('✅ Funciones de pedidos disponibles:', {
+    console.log(' Funciones de pedidos disponibles:', {
         cargarPedidos: typeof cargarPedidos === 'function',
         editarPedido: typeof editarPedido === 'function',
         guardarPedido: typeof guardarPedido === 'function',

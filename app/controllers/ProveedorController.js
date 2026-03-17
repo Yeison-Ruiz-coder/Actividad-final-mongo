@@ -14,6 +14,7 @@ const ProveedorController = {
     },
 
     // Obtener un proveedor por ID
+    // async sirve para dar un tiempo de espera para recorrer primero la funcion req y depues res
     show: async (req, res) => {
         try {
             const proveedor = await Proveedor.findById(req.params.id)
@@ -28,6 +29,7 @@ const ProveedorController = {
     },
 
     // Crear un nuevo proveedor
+    // async sirve para dar un tiempo de espera para recorrer primero la funcion req y depues res
     store: async (req, res) => {
         try {
             const nuevoProveedor = new Proveedor(req.body);

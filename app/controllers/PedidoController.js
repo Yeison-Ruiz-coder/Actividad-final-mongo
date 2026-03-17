@@ -3,6 +3,7 @@ const Producto = require('../models/Producto');
 
 const PedidoController = {
     // Obtener todos los pedidos
+    // async sirve para dar un tiempo de espera para recorrer primero la funcion req y depues res
     index: async (req, res) => {
         try {
             const pedidos = await Pedido.find()

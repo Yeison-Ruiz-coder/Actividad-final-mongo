@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-
+// Convertir datos tipados a tipo Json para que no haya error en las en el reconocimientos de datos en backend y fronted
 const productoSchema = new mongoose.Schema({
     nombre: {
         type: String,

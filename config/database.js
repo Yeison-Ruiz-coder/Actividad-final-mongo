@@ -48,6 +48,7 @@ const disconnectDB = async () => {
 const getConnectionStatus = () => {
     const state = mongoose.connection.readyState;
     const states = {
+        //estados
         0: 'Desconectado',
         1: 'Conectado',
         2: 'Conectando',
